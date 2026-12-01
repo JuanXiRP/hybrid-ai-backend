@@ -43,8 +43,15 @@ export const makeGetProfileRequest = (token) =>
   send("get", ROUTES.profile, token);
 
 // --- ai -----------------------------------------------------------------------------------
-export const makeAuthenticatedChatRequest = (token, body) =>
-  send("post", ROUTES.chat, token, body);
+// `timeoutMs` makes the client abort the request, to simulate a caller that hangs up.
+export const makeAuthenticatedChatRequest = (
+  token,
+  body,
+  { timeoutMs } = {},
+) => {
+  const req = send("post", ROUTES.chat, token, body);
+  return timeoutMs ? req.timeout(timeoutMs) : req;
+};
 export const makeChatHistoryRequest = (token, query = "") =>
   send("get", `${ROUTES.chatHistory}${query}`, token);
 export const makeGeneratePlanRequest = (token, body) =>

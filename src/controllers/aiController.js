@@ -213,12 +213,22 @@ export const importPlan = async (req, res) => {
       });
     }
 
+    // Same structural check as a generated plan: model output is untrusted input to the
+    // database, and a plan that fails it must not spend the athlete's quota.
+    const normalizedWeeks = normalizeWeeks(weeks);
+    if (!isPlausiblePlan(normalizedWeeks)) {
+      return res.status(502).json({
+        success: false,
+        message: "The AI returned an invalid plan. Please try again.",
+      });
+    }
+
     const newPlan = await WorkoutPlan.create({
       userId,
       durationWeeks: planDuration,
       goal,
       origin: "imported",
-      weeks: normalizeWeeks(weeks),
+      weeks: normalizedWeeks,
     });
 
     res.status(201).json({

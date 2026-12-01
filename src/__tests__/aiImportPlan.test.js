@@ -440,3 +440,33 @@ describe("POST /api/ai/import-plan — body size", () => {
     expect(res.status).toBe(413);
   });
 });
+
+describe("POST /api/ai/import-plan — output validation", () => {
+  const importWith = async (days) => {
+    const { token } = await registerImporter();
+    importAndCompleteWorkoutPlan.mockResolvedValue(
+      JSON.stringify({ weeks: [{ weekNumber: 1, days }] }),
+    );
+    return makeImportPlanRequest(token, {
+      planDuration: 4,
+      providedDomain: "strength",
+      sourceText: "Squat 5x5",
+    });
+  };
+  const restDay = { dayName: "Rest", workoutType: "rest", exercises: [] };
+
+  it.each([
+    ["a day has an unknown workoutType", [{ ...restDay, workoutType: "yoga" }]],
+    ["a week has more than 7 days", Array.from({ length: 9 }, () => restDay)],
+  ])("answers 502 and stores nothing when %s", async (_label, days) => {
+    // Act
+    const res = await importWith(days);
+
+    // Assert
+    expect(res.status).toBe(502);
+    expect(res.body.message).toBe(
+      "The AI returned an invalid plan. Please try again.",
+    );
+    expect(await WorkoutPlan.countDocuments()).toBe(0);
+  });
+});
