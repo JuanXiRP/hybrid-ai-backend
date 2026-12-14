@@ -42,6 +42,9 @@ export const makeUpdateProfileRequest = (token, body) =>
 export const makeGetProfileRequest = (token) =>
   send("get", ROUTES.profile, token);
 
+export const makeDeleteAccountRequest = (token) =>
+  send("delete", ROUTES.deleteAccount, token);
+
 // --- ai -----------------------------------------------------------------------------------
 // `timeoutMs` makes the client abort the request, to simulate a caller that hangs up.
 export const makeAuthenticatedChatRequest = (

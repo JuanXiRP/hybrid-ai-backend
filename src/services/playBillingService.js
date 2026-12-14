@@ -67,10 +67,12 @@ export const resetAuthCache = () => {
   cachedAuth = null;
 };
 
-const request = async (url, method = "GET") => {
+const request = async (url, method = "GET", data = undefined) => {
   try {
     const client = await getAuth().getClient();
-    const response = await client.request({ url, method });
+    const response = await client.request(
+      data === undefined ? { url, method } : { url, method, data },
+    );
     return response.data;
   } catch (error) {
     if (error instanceof PlayBillingError) throw error;
@@ -128,4 +130,22 @@ export const acknowledgeSubscription = async (
 ) => {
   const url = `${BASE_URL}/applications/${packageName()}/purchases/subscriptions/${encodeURIComponent(subscriptionId)}/tokens/${encodeURIComponent(purchaseToken)}:acknowledge`;
   await request(url, "POST");
+};
+
+/**
+ * purchases.subscriptionsv2.cancel — stops the subscription's renewals when its owner deletes
+ * their account.
+ *
+ * `DEVELOPER_REQUESTED_STOP_PAYMENTS` rather than `USER_REQUESTED_STOP_RENEWALS`: the second one
+ * lets the user restore the subscription, and there is no account left to restore it onto. Neither
+ * refunds anything, and access already paid for lasts until the current period ends. Unlike
+ * acknowledge, v2 has a cancel method, so the deprecated v1 endpoint is not needed.
+ */
+export const cancelSubscription = async (purchaseToken) => {
+  const url = `${BASE_URL}/applications/${packageName()}/purchases/subscriptionsv2/tokens/${encodeURIComponent(purchaseToken)}:cancel`;
+  await request(url, "POST", {
+    cancellationContext: {
+      cancellationType: "DEVELOPER_REQUESTED_STOP_PAYMENTS",
+    },
+  });
 };

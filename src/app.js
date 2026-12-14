@@ -1,4 +1,5 @@
 import express from "express";
+import * as Sentry from "@sentry/node";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import cors from "cors";
@@ -10,6 +11,7 @@ import authRoutes from "./routes/authRoutes.js";
 import workoutPlanRoutes from "./routes/workoutPlanRoutes.js";
 import billingRoutes from "./routes/billingRoutes.js";
 import { globalLimiter } from "./middleware/rateLimit.js";
+import { reportError } from "./utils/reportError.js";
 
 dotenv.config();
 
@@ -94,6 +96,9 @@ app.use((req, res) => {
   res.status(404).json({ success: false, message: "Not found" });
 });
 
+// Sentry's own handler goes after every route and before ours. Without a DSN it is not mounted.
+if (process.env.SENTRY_DSN) Sentry.setupExpressErrorHandler(app);
+
 // Last in the chain, so `next(error)` from any handler and body-parser failures land here. The
 // message and stack of an unexpected error are logged, never returned to the caller.
 app.use((err, req, res, _next) => {
@@ -108,7 +113,7 @@ app.use((err, req, res, _next) => {
       .json({ success: false, message: "Request body too large" });
   }
 
-  console.error("[Unhandled Error]:", err);
+  reportError("[Unhandled Error]:", err);
   return res
     .status(500)
     .json({ success: false, message: "Internal server error" });

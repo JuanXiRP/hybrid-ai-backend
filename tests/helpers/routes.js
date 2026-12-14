@@ -11,6 +11,7 @@ export const ROUTES = {
   // Removed in Phase 1 (it returned the password hash); kept only to assert it stays gone.
   removedLegacyCreateUser: "/api/users",
   profile: "/api/users/profile",
+  deleteAccount: "/api/users/me",
 
   // ai
   chat: "/api/ai/chat",

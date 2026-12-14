@@ -1,4 +1,5 @@
 import WorkoutPlan from "../models/WorkoutPlan.js";
+import { reportError } from "../utils/reportError.js";
 
 // @desc    Get the user's currently active workout plan
 // @route   GET /api/plans/active
@@ -23,7 +24,7 @@ export const getActivePlan = async (req, res) => {
       data: activePlan,
     });
   } catch (error) {
-    console.error("[Get Active Plan Error]:", error);
+    reportError("[Get Active Plan Error]:", error);
     res.status(500).json({ success: false, message: "Server Error" });
   }
 };
@@ -44,7 +45,7 @@ export const getPlanHistory = async (req, res) => {
       data: plans,
     });
   } catch (error) {
-    console.error("[Get Plan History Error]:", error);
+    reportError("[Get Plan History Error]:", error);
     res.status(500).json({ success: false, message: "Server Error" });
   }
 };

@@ -12,6 +12,7 @@ import { GoogleAuth } from "google-auth-library";
 import {
   PlayBillingError,
   acknowledgeSubscription,
+  cancelSubscription,
   getSubscription,
   isBillingEnabled,
   resetAuthCache,
@@ -317,5 +318,38 @@ describe("acknowledgeSubscription", () => {
     await expect(
       acknowledgeSubscription(SUBSCRIPTION_ID, TOKEN),
     ).rejects.toMatchObject({ status: 403 });
+  });
+});
+
+describe("cancelSubscription", () => {
+  // The account is gone, so the cancellation must not be restorable by the user.
+  it("POSTs to the v2 cancel endpoint, asking the developer to stop payments", async () => {
+    // Act
+    await cancelSubscription(TOKEN);
+
+    // Assert
+    expect(request).toHaveBeenCalledWith({
+      method: "POST",
+      url: expect.stringContaining(
+        `/purchases/subscriptionsv2/tokens/${encodeURIComponent(TOKEN)}:cancel`,
+      ),
+      data: {
+        cancellationContext: {
+          cancellationType: "DEVELOPER_REQUESTED_STOP_PAYMENTS",
+        },
+      },
+    });
+  });
+
+  it("surfaces a Play failure so the caller can report it", async () => {
+    // Arrange
+    request.mockRejectedValue(
+      Object.assign(new Error("not found"), { response: { status: 404 } }),
+    );
+
+    // Act + Assert
+    await expect(cancelSubscription(TOKEN)).rejects.toMatchObject({
+      status: 404,
+    });
   });
 });

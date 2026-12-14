@@ -1,5 +1,16 @@
 // src/controllers/userController.js
 import User from "../models/User.js";
+import ChatMessage from "../models/ChatMessage.js";
+import ChatSession from "../models/ChatSession.js";
+import ChatHistory from "../models/ChatHistory.js";
+import WorkoutStrength from "../models/WorkoutStrength.js";
+import WorkoutRun from "../models/WorkoutRun.js";
+import WorkoutPlan from "../models/WorkoutPlan.js";
+import {
+  cancelSubscription,
+  isBillingEnabled,
+} from "../services/playBillingService.js";
+import { reportError } from "../utils/reportError.js";
 
 // The only fields a client may write through this endpoint. Entitlement state
 // (isPremium, trialEndsAt, subscription) is owned exclusively by billingController and must
@@ -168,7 +179,53 @@ export const getUserProfile = async (req, res) => {
       res.status(404).json({ success: false, message: "User not found" });
     }
   } catch (error) {
-    console.error("Error fetching user profile:", error);
+    reportError("Error fetching user profile:", error);
     res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+// @desc    Delete the account and everything stored under it
+// @route   DELETE /api/users/me
+// @access  Private
+export const deleteAccount = async (req, res) => {
+  const userId = req.user._id;
+  const { subscription } = req.user;
+
+  // Best effort: stop the renewal so nobody keeps paying for an account that no longer exists.
+  // A Play outage must never keep an athlete from erasing their data, so a failure is reported
+  // and the deletion carries on.
+  if (
+    isBillingEnabled() &&
+    subscription?.purchaseToken &&
+    subscription.state !== "SUBSCRIPTION_STATE_EXPIRED"
+  ) {
+    try {
+      await cancelSubscription(subscription.purchaseToken);
+    } catch (error) {
+      reportError("[Account Deletion] Play cancellation failed:", error);
+    }
+  }
+
+  try {
+    await Promise.all(
+      [
+        ChatMessage,
+        ChatSession,
+        ChatHistory,
+        WorkoutStrength,
+        WorkoutRun,
+        WorkoutPlan,
+      ].map((model) => model.deleteMany({ userId: { $eq: userId } })),
+    );
+    // Last, so a partial failure above leaves the account in place and the same token can retry.
+    await User.deleteOne({ _id: userId });
+
+    res.status(200).json({ success: true, message: "Account deleted" });
+  } catch (error) {
+    reportError("[Account Deletion Error]:", error);
+    res.status(500).json({
+      success: false,
+      message: "Could not delete the account. Please try again.",
+    });
   }
 };

@@ -6,6 +6,7 @@
 export const isBillingEnabled = jest.fn(() => false);
 export const getSubscription = jest.fn();
 export const acknowledgeSubscription = jest.fn();
+export const cancelSubscription = jest.fn();
 export const resetAuthCache = jest.fn();
 
 // The real class, so `instanceof` keeps meaning something in code under test. requireActual is
@@ -23,6 +24,7 @@ export const create = () => ({
   isBillingEnabled,
   getSubscription,
   acknowledgeSubscription,
+  cancelSubscription,
   resetAuthCache,
 });
 
@@ -30,5 +32,6 @@ export const resetPlayBillingMocks = () => {
   isBillingEnabled.mockReset().mockReturnValue(false);
   getSubscription.mockReset();
   acknowledgeSubscription.mockReset().mockResolvedValue(undefined);
+  cancelSubscription.mockReset().mockResolvedValue(undefined);
   resetAuthCache.mockReset();
 };
