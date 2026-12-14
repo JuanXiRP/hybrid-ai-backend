@@ -33,6 +33,9 @@ module.exports = async () => {
   defaultEnv("GEMINI_API_KEY", "test-gemini-key");
   defaultEnv("GOOGLE_WEB_CLIENT_ID", "test-web-client-id");
 
+  // A developer's .env must never make the suite send events to Sentry.
+  setEnv("SENTRY_DSN", "");
+
   // Billing is off by default; the suites that need it on flip the mocked isBillingEnabled.
   setEnv("BILLING_ENABLED", "false");
   setEnv("PLAY_PACKAGE_NAME", "com.hybridai.training");

@@ -98,3 +98,13 @@ export const generativeLimiter = createRateLimiter({
   limit: 10,
   message: "Too many plan requests. Please wait a few minutes and try again.",
 });
+
+/**
+ * Deleting an account. Nobody does it more than once, so this is far below anything a person
+ * needs; it exists so a stolen token cannot be used to hammer the Play cancel call.
+ */
+export const accountLimiter = createRateLimiter({
+  limit: 10,
+  message:
+    "Too many account requests. Please wait a few minutes and try again.",
+});

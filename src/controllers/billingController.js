@@ -14,6 +14,7 @@ import {
   getSubscription,
   isBillingEnabled,
 } from "../services/playBillingService.js";
+import { reportError } from "../utils/reportError.js";
 
 const pubsubClient = new OAuth2Client();
 
@@ -124,7 +125,7 @@ export const getEntitlementStatus = async (req, res) => {
     const entitlement = await getEntitlement(req.user);
     return res.status(200).json({ success: true, data: toWire(entitlement) });
   } catch (error) {
-    console.error("[Billing] getEntitlementStatus failed:", error.message);
+    reportError("[Billing] getEntitlementStatus failed:", error);
     return res.status(500).json({ success: false, message: "Server error" });
   }
 };

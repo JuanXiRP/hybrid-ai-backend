@@ -5,6 +5,7 @@ import {
   generateWorkoutPlan,
   importAndCompleteWorkoutPlan,
 } from "../services/geminiService.js";
+import { reportError } from "../utils/reportError.js";
 
 // Limits for the plan-import payload. The route mounts a 12 MB body parser (see app.js); these
 // caps are the real contract, kept well below it so a rejected upload fails as a readable 400
@@ -160,7 +161,7 @@ export const generatePlan = async (req, res) => {
       data: newPlan,
     });
   } catch (error) {
-    console.error("[Controller Error]:", error);
+    reportError("[Controller Error]:", error);
     res
       .status(500)
       .json({ success: false, message: "Error processing AI response" });
@@ -236,7 +237,7 @@ export const importPlan = async (req, res) => {
       data: newPlan,
     });
   } catch (error) {
-    console.error("[Import Controller Error]:", error);
+    reportError("[Import Controller Error]:", error);
     res
       .status(500)
       .json({ success: false, message: "Error processing AI response" });
@@ -270,7 +271,7 @@ export const chatWithCoach = async (req, res) => {
 
     res.status(200).json({ success: true, data: { reply, timestamp } });
   } catch (error) {
-    console.error("[Chat Controller Error]:", error);
+    reportError("[Chat Controller Error]:", error);
     res
       .status(500)
       .json({ success: false, message: "Error communicating with Coach AI" });
@@ -313,7 +314,7 @@ export const getChatHistory = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("[Chat History Error]:", error);
+    reportError("[Chat History Error]:", error);
     res
       .status(500)
       .json({ success: false, message: "Error loading the conversation" });

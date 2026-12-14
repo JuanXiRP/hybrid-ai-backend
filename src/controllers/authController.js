@@ -2,6 +2,7 @@ import User from "../models/User.js";
 import WorkoutPlan from "../models/WorkoutPlan.js";
 import generateToken from "../utils/generateToken.js";
 import { OAuth2Client } from "google-auth-library";
+import { reportError } from "../utils/reportError.js";
 
 const googleClient = new OAuth2Client();
 
@@ -58,7 +59,7 @@ export const registerUser = async (req, res) => {
       data: { id: user._id, name: user.name, email: user.email },
     });
   } catch (error) {
-    console.error("[Register Error]:", error);
+    reportError("[Register Error]:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
@@ -108,7 +109,7 @@ export const loginUser = async (req, res) => {
       data: { id: user._id, name: user.name, email: user.email },
     });
   } catch (error) {
-    console.error("[Login Error]:", error);
+    reportError("[Login Error]:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 };
